@@ -32,58 +32,53 @@ func getTestParcel() Parcel {
 func TestAddGetDelete(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
+
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 
 	// add
 	parcel.Number, err = store.Add(parcel)
-
 	require.NoError(t, err)
 	require.NotEmpty(t, parcel.Number)
 
 	// get
 	stored, err := store.Get(parcel.Number)
-
 	require.NoError(t, err)
 	require.Equal(t, parcel, stored)
 
 	// delete
 	err = store.Delete(parcel.Number)
+	require.NoError(t, err)
 
-	stored, err = store.Get(parcel.Number)
-	require.Equal(t, sql.ErrNoRows, err)
+	// verify deletion
+	_, err = store.Get(parcel.Number)
+	require.ErrorIs(t, err, sql.ErrNoRows)
 }
 
 // TestSetAddress проверяет обновление адреса
 func TestSetAddress(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
+
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 
 	// add
 	parcel.Number, err = store.Add(parcel)
-
 	require.NoError(t, err)
 	require.NotEmpty(t, parcel.Number)
 
 	// set address
 	newAddress := "new test address"
 	err = store.SetAddress(parcel.Number, newAddress)
-
 	require.NoError(t, err)
 
 	// check
 	stored, err := store.Get(parcel.Number)
-
 	require.NoError(t, err)
 	require.Equal(t, newAddress, stored.Address)
 }
@@ -92,27 +87,23 @@ func TestSetAddress(t *testing.T) {
 func TestSetStatus(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
+
 	store := NewParcelStore(db)
 	parcel := getTestParcel()
 
 	// add
 	parcel.Number, err = store.Add(parcel)
-
 	require.NoError(t, err)
 	require.NotEmpty(t, parcel.Number)
 
 	// set status
 	err = store.SetStatus(parcel.Number, ParcelStatusSent)
-
 	require.NoError(t, err)
 
 	// check
 	stored, err := store.Get(parcel.Number)
-
 	require.NoError(t, err)
 	require.Equal(t, ParcelStatusSent, stored.Status)
 }
@@ -121,10 +112,9 @@ func TestSetStatus(t *testing.T) {
 func TestGetByClient(t *testing.T) {
 	// prepare
 	db, err := sql.Open("sqlite", "tracker.db")
-	if err != nil {
-		require.NoError(t, err)
-	}
+	require.NoError(t, err)
 	defer db.Close()
+
 	store := NewParcelStore(db)
 
 	parcels := []Parcel{
@@ -143,7 +133,6 @@ func TestGetByClient(t *testing.T) {
 	// add
 	for i := 0; i < len(parcels); i++ {
 		id, err := store.Add(parcels[i])
-
 		require.NoError(t, err)
 		require.NotEmpty(t, id)
 
@@ -153,14 +142,12 @@ func TestGetByClient(t *testing.T) {
 
 	// get by client
 	storedParcels, err := store.GetByClient(client)
-
 	require.NoError(t, err)
 	require.Len(t, storedParcels, len(parcels))
 
 	// check
 	for _, parcel := range storedParcels {
 		expectedParcel, ok := parcelMap[parcel.Number]
-
 		require.True(t, ok)
 		require.Equal(t, expectedParcel, parcel)
 	}
