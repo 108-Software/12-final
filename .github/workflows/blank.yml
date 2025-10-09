@@ -5,7 +5,7 @@ on:
     branches: [ flisthdo ]
     tags: [ 'v*' ]
   pull_request:
-    branches: [ flisthdo  ]
+    branches: [ flisthdo ]
 
 jobs:
   test:
